@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prozukti Kino - Full Featured</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background-color: #f0f2f5; }
+        .bottom-nav { box-shadow: 0 -2px 10px rgba(0,0,0,0.1); }
+        .product-card { background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: transform 0.2s ease, box-shadow 0.2s ease; cursor: pointer; }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .modal-backdrop { transition: opacity 0.3s ease-in-out; }
+        .modal-content { transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out; }
+        .wishlist-btn.active i { color: #ef4444; font-weight: 900; }
+        .modal-show { opacity: 1 !important; transform: translateY(0) scale(1) !important; }
+        .category-link.active span:first-child { outline: 2px solid #f97316; }
+        .logo { font-weight: 900; }
+        .rating .fa-star { color: #d1d5db; }
+        .rating .fa-star.selected, .rating:hover .fa-star { color: #f59e0b; }
+        .rating:hover .fa-star:hover ~ .fa-star { color: #d1d5db; }
+        .payment-option { border: 2px solid #e5e7eb; transition: all 0.2s ease; }
+        .payment-option.selected { border-color: #f97316; background-color: #fff7ed; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="hidden fixed top-20 right-5 bg-green-500 text-white py-3 px-6 rounded-lg shadow-lg z-50 animate__animated">
+        Notification message
+    </div>
+
+    <!-- Top Header -->
+    <header class="bg-white p-3 sticky top-0 z-40 shadow-sm">
+        <div class="container mx-auto flex items-center justify-between gap-4">
+            <h1 class="logo text-xl text-orange-500 shrink-0 cursor-pointer" id="logo-btn">Prozukti<span class="text-gray-800">Kino</span></h1>
+            <div class="flex-1 max-w-md hidden sm:flex bg-gray-100 rounded-full items-center px-4">
+                <i class="fas fa-search text-gray-400"></i>
+                <input id="search-bar" type="text" data-lang-key="searchPlaceholder" placeholder="Search in Prozukti Kino" class="bg-transparent w-full p-2 focus:outline-none">
+            </div>
+            <div class="flex items-center gap-4 shrink-0">
+                <button class="text-gray-600" id="helpline-btn"><i class="fas fa-headset text-2xl"></i></button>
+                <button class="text-gray-600 relative" id="header-cart-button"><i class="fas fa-shopping-cart text-2xl"></i><span id="header-cart-count" class="absolute -top-1 -right-2 bg-orange-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">0</span></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="container mx-auto p-2">
+        <!-- Animated Notice Bar -->
+        <div id="notice-bar" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-3 rounded-lg shadow-lg mb-2 flex justify-between items-center animate__animated animate__fadeInDown">
+            <div class="flex items-center">
+                <i class="fab fa-telegram-plane text-2xl mr-3"></i>
+                <span class="font-semibold" data-lang-key="telegramNotice">Join our official telegram channel!</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="https://t.me/darazonlinebazar" target="_blank" class="bg-white text-blue-500 font-bold text-sm px-4 py-1 rounded-full hover:bg-gray-200 transition-colors">
+                    <span data-lang-key="joinNow">Join Now</span>
+                </a>
+                <button id="close-notice-bar" class="text-xl">&times;</button>
+            </div>
+        </div>
+        <!-- Flash Sale Section -->
+        <div id="flash-sale-section" class="bg-white rounded-lg shadow-sm mb-2 p-3">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-xl font-bold text-red-500" data-lang-key="flashSale">Flash Sale</h2>
+                <div class="bg-red-500 text-white text-sm font-bold px-3 py-1 rounded">
+                    <span data-lang-key="endingIn">Ending in:</span>
+                    <span id="countdown-timer">00:00:00</span>
+                </div>
+            </div>
+            <div id="flash-sale-grid" class="grid grid-flow-col auto-cols-max gap-3 overflow-x-auto pb-2">
+                <!-- Flash sale products here -->
+            </div>
+        </div>
+        <!-- Category Links -->
+        <div class="bg-white p-3 rounded-lg shadow-sm mb-2 flex justify-around items-center text-center text-xs text-gray-700" id="category-links">
+             <a href="#" class="category-link flex flex-col items-center active" data-category="all"><span class="bg-blue-100 text-blue-500 rounded-full h-10 w-10 flex items-center justify-center"><i class="fas fa-bolt"></i></span><span data-lang-key="catForYou">For You</span></a>
+            <a href="#" class="category-link flex flex-col items-center" data-category="gadgets"><span class="bg-green-100 text-green-500 rounded-full h-10 w-10 flex items-center justify-center"><i class="fas fa-mobile-alt"></i></span><span data-lang-key="catGadgets">Gadgets</span></a>
+            <a href="#" class="category-link flex flex-col items-center" data-category="voucher"><span class="bg-red-100 text-red-500 rounded-full h-10 w-10 flex items-center justify-center"><i class="fas fa-tags"></i></span><span data-lang-key="catVoucher">Voucher</span></a>
+            <a href="#" class="category-link flex flex-col items-center placeholder-link" data-category="fashion"><span class="bg-purple-100 text-purple-500 rounded-full h-10 w-10 flex items-center justify-center"><i class="fas fa-tshirt"></i></span><span data-lang-key="catFashion">Fashion</span></a>
+        </div>
+        <div id="search-feedback" class="hidden mb-2 p-2 bg-white rounded-lg shadow-sm text-gray-700"><span data-lang-key="searchingFor">Searching for:</span> <span id="search-term" class="font-bold"></span></div>
+        <div class="mb-2 p-3 bg-white rounded-lg shadow-sm"><h2 id="section-title" class="text-xl font-bold text-gray-800 flex items-center"><span class="text-2xl mr-2">🔥</span><span data-lang-key="forYouTitle">For You</span></h2></div>
+        <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2"></div>
+        <p id="no-results" class="text-center text-gray-500 mt-8 hidden" data-lang-key="noProducts">No products found.</p>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white bottom-nav p-2 flex justify-around items-center z-40">
+        <a href="#" id="home-btn" class="flex flex-col items-center text-orange-500 w-1/4"><i class="fas fa-home text-xl"></i><span class="text-xs" data-lang-key="navHome">Home</span></a>
+        <a href="#" id="open-cart-btn" class="flex flex-col items-center text-gray-500 relative w-1/4"><i class="fas fa-shopping-cart text-xl"></i><span class="text-xs" data-lang-key="navCart">Cart</span><span id="nav-cart-count" class="absolute -top-1 right-4 bg-orange-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span></a>
+        <a href="#" id="lang-switcher-btn" class="flex flex-col items-center text-gray-500 w-1/4"><i class="fas fa-globe text-xl"></i><span class="text-xs" id="lang-switcher-text">EN</span></a>
+        <a href="#" id="account-btn" class="flex flex-col items-center text-gray-500 w-1/4"><i class="fas fa-user text-xl"></i><span class="text-xs" data-lang-key="navAccount">Account</span></a>
+    </nav>
+    
+    <!-- MODALS & OVERLAYS -->
+    <div id="payment-instruction-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden opacity-0 p-4"><div class="modal-content bg-white w-full max-w-sm rounded-lg p-6 text-center transform scale-95"><h2 class="text-2xl font-bold mb-4" data-lang-key="paymentInstructions">Payment Instructions</h2><div id="payment-instruction-content"></div><div class="mt-4 flex flex-col gap-2"><a id="whatsapp-confirm-link" href="https://wa.me/8801724699895" target="_blank" class="w-full bg-green-500 text-white font-bold py-2 px-6 rounded-lg"><i class="fab fa-whatsapp"></i> <span data-lang-key="confirmOnWhatsapp">Confirm on WhatsApp</span></a><button id="close-payment-instruction-btn" class="w-full bg-gray-200 text-gray-700 py-2 px-6 rounded-lg" data-lang-key="close">Close</button></div></div></div>
+    <div id="product-details-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 hidden opacity-0 overflow-y-auto"><div class="modal-content bg-gray-100 w-full max-w-lg min-h-screen transform translate-y-full"><div id="details-content"></div></div></div>
+    <div id="order-history-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 hidden opacity-0"><div class="modal-content bg-gray-100 w-full max-w-lg min-h-screen transform translate-y-full"><div class="p-4 border-b flex items-center gap-4 sticky top-0 bg-white z-10"><button id="close-order-history-btn" class="text-xl"><i class="fas fa-arrow-left"></i></button><h2 class="text-xl font-bold" data-lang-key="myOrders">My Orders</h2></div><div id="order-history-list" class="p-4 overflow-y-auto"></div></div></div>
+    <div id="helpline-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden opacity-0"><div class="modal-content bg-white w-full max-w-xs rounded-lg p-6 text-center transform scale-95"><h2 class="text-xl font-bold mb-4" data-lang-key="helplineTitle">Helpline</h2><p class="mb-2" data-lang-key="whatsappNumber">WhatsApp Number:</p><p id="whatsapp-number" class="text-2xl font-bold text-gray-800 mb-4">01724699895</p><button id="copy-number-btn" class="w-full bg-green-500 text-white font-bold py-2 px-6 rounded-lg mb-2" data-lang-key="copy">Copy</button><button id="close-helpline-btn" class="w-full bg-gray-200 text-gray-700 py-2 px-6 rounded-lg" data-lang-key="close">Close</button></div></div>
+    <div id="cart-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-end hidden opacity-0"><div class="modal-content bg-gray-100 w-full max-w-lg h-[80vh] rounded-t-2xl transform translate-y-full"><div class="p-4 border-b flex justify-between items-center"><h2 class="text-xl font-bold" data-lang-key="cartTitle">Your Cart</h2><button id="close-cart-btn" class="text-2xl">&times;</button></div><div id="cart-items" class="p-4 overflow-y-auto h-[calc(80vh-140px)]"></div><div class="absolute bottom-0 left-0 right-0 bg-white p-4 shadow-inner"><div class="flex justify-between items-center mb-2"><span class="text-lg" data-lang-key="total">Total:</span><span id="cart-total" class="text-2xl font-bold text-orange-500">0৳</span></div><button id="checkout-btn" class="w-full bg-orange-500 text-white font-bold py-3 rounded-lg" data-lang-key="proceedToCheckout">Proceed to Checkout</button></div></div></div>
+    <div id="checkout-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden opacity-0 p-4"><div class="modal-content bg-white w-full max-w-md rounded-lg transform scale-95 max-h-[90vh] overflow-y-auto"><div class="p-6"><h2 class="text-2xl font-bold mb-4" data-lang-key="checkoutTitle">Checkout</h2><div class="mb-4"><h3 class="font-bold mb-2" data-lang-key="shippingAddress">Shipping Address</h3><label class="block text-sm font-medium text-gray-700" data-lang-key="fullName">Full Name</label><input id="shipping-name" type="text" class="mt-1 w-full p-2 border rounded mb-2"><label class="block text-sm font-medium text-gray-700 mt-2" data-lang-key="address">Address</label><input id="shipping-address" type="text" class="mt-1 w-full p-2 border rounded mb-2"><label class="block text-sm font-medium text-gray-700 mt-2" data-lang-key="phoneNumber">Phone Number</label><input id="shipping-phone" type="text" class="mt-1 w-full p-2 border rounded"></div><div class="mb-4"><h3 class="font-bold mb-2" data-lang-key="voucherCode">Voucher Code</h3><div class="flex gap-2"><input id="voucher-input" type="text" class="w-full p-2 border rounded" placeholder="Enter code"><button id="apply-voucher-btn" class="bg-gray-800 text-white font-bold px-4 rounded" data-lang-key="apply">Apply</button></div></div><div class="mb-6"><h3 class="font-bold mb-2" data-lang-key="paymentMethod">Payment Method</h3><div id="payment-options" class="space-y-2"><div class="payment-option p-3 rounded-lg flex items-center justify-between cursor-pointer" data-method="bKash"><div class="flex items-center gap-3"><img src="https://i.ibb.co/qj22cQ0/bkash-logo.png" alt="bKash" class="h-8"><span>bKash</span></div><i class="far fa-circle text-gray-400"></i></div><div class="payment-option p-3 rounded-lg flex items-center justify-between cursor-pointer" data-method="Nagad"><div class="flex items-center gap-3"><img src="https://i.ibb.co/Sc8KWd1/nagad-logo.png" alt="Nagad" class="h-8"><span>Nagad</span></div><i class="far fa-circle text-gray-400"></i></div><div class="payment-option p-3 rounded-lg flex items-center justify-between cursor-pointer" data-method="COD"><div class="flex items-center gap-3"><i class="fas fa-hand-holding-usd text-2xl text-green-500"></i><span data-lang-key="cod">Cash on Delivery</span></div><i class="far fa-circle text-gray-400"></i></div></div></div><div class="border-t pt-2 space-y-1"><div class="flex justify-between items-center text-gray-600"><span data-lang-key="subtotal">Subtotal:</span><span id="subtotal-amount">0৳</span></div><div id="discount-row" class="hidden justify-between items-center text-green-600"><span data-lang-key="discount">Discount:</span><span id="discount-amount">-0৳</span></div><div class="flex justify-between items-center font-bold text-xl"><span data-lang-key="totalPayment">Total Payment:</span><span id="checkout-total" class="text-orange-500">0৳</span></div></div><button id="place-order-btn" class="w-full mt-4 bg-orange-500 text-white font-bold py-3 rounded-lg" data-lang-key="placeOrder">Place Order</button><button id="close-checkout-btn" class="w-full bg-gray-200 text-gray-700 mt-2 py-3 rounded-lg" data-lang-key="cancel">Cancel</button></div></div></div>
+    <div id="account-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden opacity-0"><div class="modal-content bg-white w-full max-w-md rounded-lg p-6 transform scale-95"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold" data-lang-key="accountTitle">Your Account</h2><button id="close-account-btn" class="text-2xl">&times;</button></div><div class="mb-4"><button id="my-orders-btn" class="w-full text-left p-3 bg-gray-100 rounded-lg font-semibold" data-lang-key="myOrders">My Orders</button></div><div class="mb-4"><h3 class="font-bold mb-2" data-lang-key="userInfo">User Information</h3><label class="block text-sm font-medium text-gray-700" data-lang-key="fullName">Full Name</label><input id="user-name" type="text" class="mt-1 w-full p-2 border rounded"><label class="block text-sm font-medium text-gray-700 mt-4" data-lang-key="address">Address</label><input id="user-address" type="text" class="mt-1 w-full p-2 border rounded"><label class="block text-sm font-medium text-gray-700 mt-4" data-lang-key="phoneNumber">Phone Number</label><input id="user-phone" type="text" class="mt-1 w-full p-2 border rounded"></div><button id="save-user-info-btn" class="w-full bg-orange-500 text-white font-bold py-3 rounded-lg" data-lang-key="saveInfo">Save Information</button></div></div>
+    <div id="info-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden opacity-0"><div class="modal-content bg-white w-full max-w-xs rounded-lg p-6 text-center transform scale-95"><p id="info-modal-text" class="text-lg mb-4"></p><button id="close-info-btn" class="bg-orange-500 text-white font-bold py-2 px-6 rounded-lg" data-lang-key="ok">OK</button></div></div>
+    <div id="share-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden opacity-0"><div class="modal-content bg-white w-full max-w-xs rounded-lg p-6 text-center transform scale-95"><h2 class="text-xl font-bold mb-4" data-lang-key="shareTitle">Share Product</h2><p class="text-gray-600 mb-2" data-lang-key="shareMessage">Share this link with your friends!</p><textarea id="share-link-text" class="w-full p-2 border rounded bg-gray-100 text-sm" readonly rows="3"></textarea><button id="copy-share-link-btn" class="w-full mt-2 bg-green-500 text-white font-bold py-2 px-6 rounded-lg mb-2" data-lang-key="copy">Copy</button><button id="close-share-btn" class="w-full bg-gray-200 text-gray-700 py-2 px-6 rounded-lg" data-lang-key="close">Close</button></div></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA & STATE ---
+            let products = [
+                { id: 1, category: ['Wireless Earbuds', 'gadgets'], name: '1+ / Realme Airpods', price: 420, image: 'https://placehold.co/400x400/2d3748/ffffff?text=Realme', discount: 10, sold: 0, description: "High-quality wireless earbuds from Realme with long battery life and crisp sound.", reviews: [] },
+                { id: 2, category: ['Wireless Earbuds', 'gadgets'], name: 'Apple AirPods (White)', price: 620, image: 'https://placehold.co/400x400/f7fafc/1a202c?text=AirPods', discount: 15, sold: 0, description: "The iconic Apple AirPods, known for seamless connectivity and great audio quality.", reviews: [] },
+                { id: 3, category: ['Wireless Earbuds', 'gadgets'], name: 'Apple AirPods (Black)', price: 670, image: 'https://placehold.co/400x400/1a202c/ffffff?text=AirPods', discount: 0, sold: 0, description: "A sleek black version of the classic Apple AirPods.", reviews: [] },
+                { id: 4, category: ['Lighting', 'gadgets'], name: 'G63 Light', price: 630, image: 'https://placehold.co/400x400/4a5568/ffffff?text=G63', discount: 20, sold: 0, description: "A versatile and bright G63 light for all your needs.", reviews: [] },
+                { id: 5, category: ['Smartwatches', 'gadgets'], name: 'S9 Pro Watch', price: 950, image: 'https://placehold.co/400x400/2d3748/ffffff?text=S9+Pro', discount: 5, sold: 0, description: "Feature-packed S9 Pro smartwatch with heart rate monitoring and fitness tracking.", reviews: [] },
+                { id: 6, category: ['Smartwatches', 'gadgets'], name: 'T900 Ultra Watch', price: 650, image: 'https://placehold.co/400x400/4a5568/ffffff?text=T900', discount: 25, sold: 0, description: "The T900 Ultra Watch offers a premium look and feel with extensive smart features.", reviews: [] },
+                { id: 7, category: ['Smartwatches', 'gadgets'], name: 'Y80 Ultra Watch', price: 1080, image: 'https://placehold.co/400x400/1a202c/ffffff?text=Y80', discount: 12, sold: 0, description: "Top-of-the-line Y80 Ultra Watch with a stunning display and advanced health sensors.", reviews: [] },
+                { id: 8, category: ['gadgets'], name: 'RC Stunt Car', price: 1612, image: 'https://placehold.co/400x400/ef4444/ffffff?text=Stunt+Car', discount: 46, sold: 0, description: "An amazing remote-controlled stunt car that can perform incredible tricks.", reviews: []},
+            ];
+            const vouchers = { 'PRO10': { type: 'percent', value: 10, description: "10% off on your total purchase." } };
+            let cart = [], wishlist = [];
+            let orderHistory = JSON.parse(localStorage.getItem('orderHistory')) || [];
+            let user = { name: '', address: '', phone: '' };
+            let currentLanguage = 'en';
+            let selectedPaymentMethod = 'bKash';
+            let appliedVoucher = null;
+
+            // --- TRANSLATIONS ---
+            const translations = {
+                en: { searchPlaceholder: "Search in Prozukti Kino", forYouTitle: "For You", catGadgetsTitle: "Gadgets", noProducts: "No products found.", navHome: "Home", navCart: "Cart", navAccount: "Account", cartTitle: "Your Cart", total: "Total:", proceedToCheckout: "Proceed to Checkout", checkoutTitle: "Checkout", shippingAddress: "Shipping Address", fullNamePlaceholder: "Full Name", addressPlaceholder: "Address", phonePlaceholder: "Phone Number", paymentMethod: "Payment Method", totalPayment: "Total Payment:", placeOrder: "Place Order", cancel: "Cancel", accountTitle: "Your Account", userInfo: "User Information", fullName: "Full Name", address: "Address", phoneNumber: "Phone Number", saveInfo: "Save Information", ok: "OK", addToCart: "Add to Cart", buyNow: "Buy Now", sold: "Sold", emptyCart: "Your cart is empty.", orderSuccess: "Your order has been placed successfully!", infoSaved: "Information saved successfully!", comingSoon: "This feature is coming soon!", searchingFor: "Searching for:", catForYou: "For You", catVoucher: "Voucher", catGadgets: "Gadgets", catFashion: "Fashion", helplineTitle: "Helpline", whatsappNumber: "WhatsApp Number:", copy: "Copy", close: "Close", copied: "Copied!", flashSale: "Flash Sale", endingIn: "Ending in:", productDetails: "Product Details", description: "Description", reviews: "Reviews", addReview: "Add Your Review", yourRating: "Your Rating", yourComment: "Your Comment", submitReview: "Submit Review", myOrders: "My Orders", orderId: "Order ID", date: "Date", items: "Items", status: "Status", processing: "Processing", noOrders: "You haven't placed any orders yet.", cod: "Cash on Delivery", telegramNotice: "Join our official telegram channel!", voucherCode: "Voucher Code", apply: "Apply", subtotal: "Subtotal", discount: "Discount", invalidVoucher: "Invalid voucher code.", voucherApplied: "Voucher applied successfully!", availableVouchers: "Available Vouchers", useVoucherAtCheckout: "Apply your special voucher codes at checkout!", joinNow: "Join Now", itemAddedToCart: "Item added to cart!", share: "Share", shareTitle: "Share Product", linkCopied: "Link copied to clipboard!", shareMessage: "Share this link with your friends!", paymentInstructions: "Payment Instructions", confirmOnWhatsapp: "Confirm on WhatsApp", codInstruction: "Please send the delivery charge of <strong>120 Taka</strong> to the bKash number below and confirm your order on WhatsApp.", prepaidInstruction: "Please send the total amount of <strong>{amount} Taka</strong> to the bKash number below and confirm your order on WhatsApp.", bkashNumber: "bKash Number:", nagadInstruction: "Please send the total amount of <strong>{amount} Taka</strong> to the Nagad number below and confirm your order on WhatsApp.", nagadNumber: "Nagad Number:", orderPending: "Order Placed! Awaiting confirmation.", orderApproved: "Your order #{orderId} has been approved!", statusPending: "Pending", statusApproved: "Approved" },
+                bn: { searchPlaceholder: "Prozukti Kino তে সার্চ করুন", forYouTitle: "আপনার জন্য", catGadgetsTitle: "গ্যাজেট", noProducts: "কোনো প্রোডাক্ট খুঁজে পাওয়া যায়নি।", navHome: "হোম", navCart: "কার্ট", navAccount: "অ্যাকাউন্ট", cartTitle: "আপনার কার্ট", total: "মোট:", proceedToCheckout: "Checkout করুন", checkoutTitle: "Checkout", shippingAddress: "ডেলিভারি ঠিকানা", fullNamePlaceholder: "পুরো নাম", addressPlaceholder: "ঠিকানা", phonePlaceholder: "ফোন নম্বর", paymentMethod: "পেমেন্ট পদ্ধতি", totalPayment: "সর্বমোট:", placeOrder: "অর্ডার করুন", cancel: "বাতিল", accountTitle: "আপনার অ্যাকাউন্ট", userInfo: "ব্যবহারকারীর তথ্য", fullName: "পুরো নাম", address: "ঠিকানা", phoneNumber: "ফোন নম্বর", saveInfo: "তথ্য সেভ করুন", ok: "ঠিক আছে", addToCart: "কার্টে যোগ করুন", buyNow: "এখনই কিনুন", sold: "বিক্রি হয়েছে", emptyCart: "আপনার কার্ট এখন খালি।", orderSuccess: "আপনার অর্ডারটি সফলভাবে প্লেস করা হয়েছে!", infoSaved: "তথ্য সফলভাবে সেভ করা হয়েছে!", comingSoon: "এই ফিচারটি শীঘ্রই আসছে!", searchingFor: "এর জন্য সার্চ করা হচ্ছে:", catForYou: "আপনার জন্য", catVoucher: "ভাউচার", catGadgets: "গ্যাজেট", catFashion: "ফ্যাশন", helplineTitle: "হেল্পলাইন", whatsappNumber: "WhatsApp নম্বর:", copy: "কপি করুন", close: "বন্ধ করুন", copied: "কপি হয়েছে!", flashSale: "ফ্ল্যাশ সেল", endingIn: "শেষ হচ্ছে:", productDetails: "প্রোডাক্টের বিবরণ", description: "বিবরণ", reviews: "রিভিউ", addReview: "আপনার রিভিউ দিন", yourRating: "আপনার রেটিং", yourComment: "আপনার মন্তব্য", submitReview: "রিভিউ জমা দিন", myOrders: "আমার অর্ডার", orderId: "অর্ডার আইডি", date: "তারিখ", items: "আইটেম", status: "স্ট্যাটাস", processing: "প্রসেসিং", noOrders: "আপনি এখনও কোনো অর্ডার করেননি।", cod: "ক্যাশ অন ডেলিভারি", telegramNotice: "আমাদের অফিসিয়াল টেলিগ্রাম চ্যানেলে যোগ দিন!", voucherCode: "ভাউচার কোড", apply: "প্রয়োগ", subtotal: "উপমোট", discount: "ডিসকাউন্ট", invalidVoucher: "ভাউচার কোডটি সঠিক নয়।", voucherApplied: "ভাউচার সফলভাবে প্রয়োগ করা হয়েছে!", availableVouchers: "সহজলভ্য ভাউচার", useVoucherAtCheckout: "Checkout করার সময় আপনার বিশেষ ভাউচার কোড ব্যবহার করুন!", joinNow: "যোগ দিন", itemAddedToCart: "প্রোডাক্টটি কার্টে যোগ করা হয়েছে!", share: "শেয়ার", shareTitle: "প্রোডাক্ট শেয়ার করুন", linkCopied: "লিঙ্ক কপি করা হয়েছে!", shareMessage: "আপনার বন্ধুদের সাথে এই লিঙ্কটি শেয়ার করুন!", paymentInstructions: "পেমেন্ট নির্দেশনা", confirmOnWhatsapp: "WhatsApp এ কনফার্ম করুন", codInstruction: "দয়া করে ডেলিভারি চার্জ বাবদ <strong>120 টাকা</strong> নিচের bKash নম্বরে পাঠিয়ে WhatsApp এ আপনার অর্ডারটি কনফার্ম করুন।", prepaidInstruction: "দয়া করে সর্বমোট <strong>{amount} টাকা</strong> নিচের bKash নম্বরে পাঠিয়ে WhatsApp এ আপনার অর্ডারটি কনফার্ম করুন।", bkashNumber: "bKash নম্বর:", nagadInstruction: "দয়া করে সর্বমোট <strong>{amount} টাকা</strong> নিচের Nagad নম্বরে পাঠিয়ে WhatsApp এ আপনার অর্ডারটি কনফার্ম করুন।", nagadNumber: "Nagad নম্বর:", orderPending: "অর্ডারটি প্লেস করা হয়েছে! কনফার্মেশনের জন্য অপেক্ষা করুন।", orderApproved: "আপনার অর্ডার #{orderId} অ্যাপ্রুভ করা হয়েছে!", statusPending: "পেন্ডিং", statusApproved: "অ্যাপ্রুভড" }
+            };
+
+            // --- CORE FUNCTIONS ---
+            function setLanguage(lang) {
+                currentLanguage = lang;
+                document.querySelectorAll('[data-lang-key]').forEach(el => {
+                    const key = el.dataset.langKey;
+                    if (translations[lang][key]) {
+                        if (el.placeholder !== undefined) el.placeholder = translations[lang][key];
+                        else el.innerText = translations[lang][key];
+                    }
+                });
+                document.getElementById('lang-switcher-text').innerText = lang.toUpperCase();
+                const activeCategory = document.querySelector('.category-link.active')?.dataset.category || 'all';
+                renderProducts(activeCategory === 'all' ? products : products.filter(p => p.category.includes(activeCategory)));
+                updateCart(); 
+                renderFlashSales();
+            }
+
+            function renderProducts(productArray = products) {
+                const productGrid = document.getElementById('product-grid');
+                productGrid.innerHTML = '';
+                document.getElementById('no-results').classList.toggle('hidden', productArray.length > 0);
+                productArray.forEach(p => {
+                    const discountedPrice = p.price - (p.price * p.discount / 100);
+                    productGrid.innerHTML += `<div class="product-card" data-id="${p.id}"><div class="relative"><img src="${p.image}" alt="${p.name}" class="w-full h-40 object-cover">${p.discount > 0 ? `<span class="absolute top-2 left-2 bg-orange-500 text-white text-xs font-bold px-2 py-1 rounded">${p.discount}% OFF</span>` : ''}<button class="wishlist-btn ${wishlist.includes(p.id) ? 'active' : ''} absolute top-2 right-2 bg-white rounded-full h-8 w-8 flex items-center justify-center shadow" data-id="${p.id}"><i class="far fa-heart text-gray-600"></i></button></div><div class="p-2"><h3 class="text-sm font-medium text-gray-800 truncate">${p.name}</h3><div class="flex items-center justify-between mt-1"><p class="text-lg font-bold text-orange-500">${Math.round(discountedPrice)}৳</p>${p.discount > 0 ? `<s class="text-xs text-gray-400">${p.price}৳</s>` : ''}</div><div class="text-xs text-gray-500 mt-1"><span>${p.sold} ${translations[currentLanguage].sold}</span></div><div class="flex gap-2 mt-2 text-sm font-bold"><button class="add-to-cart-btn flex-1 bg-orange-100 text-orange-600 py-1.5 rounded" data-id="${p.id}">${translations[currentLanguage].addToCart}</button><button class="buy-now-btn flex-1 bg-orange-500 text-white py-1.5 rounded" data-id="${p.id}">${translations[currentLanguage].buyNow}</button></div></div></div>`;
+                });
+            }
+
+            function updateCart() {
+                const cartItemsContainer = document.getElementById('cart-items');
+                cartItemsContainer.innerHTML = cart.length === 0 ? `<p class="text-center text-gray-500">${translations[currentLanguage].emptyCart}</p>` : '';
+                cart.forEach(item => {
+                    const product = products.find(p => p.id === item.id);
+                    const discountedPrice = product.price - (product.price * product.discount / 100);
+                    cartItemsContainer.innerHTML += `<div class="flex items-center gap-4 mb-4 bg-white p-2 rounded-lg"><img src="${product.image}" class="w-16 h-16 object-cover rounded"><div class="flex-1"><p class="font-bold">${product.name}</p><p class="text-orange-500">${Math.round(discountedPrice)}৳</p></div><div class="flex items-center gap-2"><button class="quantity-change bg-gray-200 rounded h-6 w-6" data-id="${product.id}" data-change="-1">-</button><span>${item.quantity}</span><button class="quantity-change bg-gray-200 rounded h-6 w-6" data-id="${product.id}" data-change="1">+</button></div></div>`;
+                });
+                calculateTotal();
+                const cartCounters = [document.getElementById('header-cart-count'), document.getElementById('nav-cart-count')];
+                cartCounters.forEach(c => c.innerText = cart.reduce((sum, item) => sum + item.quantity, 0));
+            }
+
+            function renderProductDetails(productId) {
+                const product = products.find(p => p.id === productId);
+                if (!product) return;
+                const discountedPrice = product.price - (product.price * product.discount / 100);
+                let reviewsHtml = '';
+                product.reviews.forEach(review => {
+                    reviewsHtml += `<div class="border-t py-2"><p class="font-bold">${review.user}</p><div class="flex items-center">${Array(5).fill(0).map((_, i) => `<i class="fas fa-star ${i < review.rating ? 'text-yellow-400' : 'text-gray-300'}"></i>`).join('')}</div><p class="text-gray-600 mt-1">${review.comment}</p></div>`;
+                });
+                const detailsHtml = `
+                    <div class="p-4 border-b flex items-center gap-4 sticky top-0 bg-white z-10"><button id="close-details-btn" class="text-xl"><i class="fas fa-arrow-left"></i></button><h2 class="text-xl font-bold" data-lang-key="productDetails">${translations[currentLanguage].productDetails}</h2></div>
+                    <div class="p-4"><img src="${product.image}" class="w-full h-64 object-contain rounded-lg bg-white mb-4"><div class="flex justify-between items-start"><h3 class="text-2xl font-bold flex-1">${product.name}</h3><button id="share-product-btn" data-id="${product.id}" class="text-gray-600 ml-4 p-2 rounded-full hover:bg-gray-200"><i class="fas fa-share-alt text-xl"></i></button></div><div class="flex items-center justify-between mt-2"><p class="text-3xl font-bold text-orange-500">${Math.round(discountedPrice)}৳</p>${product.discount > 0 ? `<s class="text-xl text-gray-400">${product.price}৳</s>` : ''}</div></div>
+                    <div class="p-4 bg-white"><h4 class="font-bold text-lg mb-2" data-lang-key="description">${translations[currentLanguage].description}</h4><p>${product.description}</p></div>
+                    <div class="p-4 mt-2 bg-white"><h4 class="font-bold text-lg mb-2" data-lang-key="reviews">${translations[currentLanguage].reviews} (${product.reviews.length})</h4><div id="review-list">${reviewsHtml || `<p class="text-gray-500">No reviews yet.</p>`}</div></div>
+                    <div class="p-4 mt-2 bg-white"><h4 class="font-bold text-lg mb-2" data-lang-key="addReview">${translations[currentLanguage].addReview}</h4><form id="review-form" data-id="${product.id}"><div class="mb-2"><label class="font-semibold" data-lang-key="yourRating">${translations[currentLanguage].yourRating}</label><div class="rating flex items-center text-2xl" id="add-rating">${Array(5).fill(0).map((_, i) => `<i class="fas fa-star cursor-pointer" data-value="${i+1}"></i>`).join('')}</div><input type="hidden" id="rating-value" value="0"></div><div class="mb-2"><label class="font-semibold" data-lang-key="yourComment">${translations[currentLanguage].yourComment}</label><textarea id="review-comment" class="w-full border rounded p-2 mt-1" rows="3"></textarea></div><button type="submit" class="w-full bg-orange-500 text-white font-bold py-2 rounded" data-lang-key="submitReview">${translations[currentLanguage].submitReview}</button></form></div>
+                    <div class="p-4 sticky bottom-0 bg-white border-t flex gap-2"><button class="add-to-cart-btn flex-1 bg-orange-100 text-orange-600 font-bold py-3 rounded" data-id="${product.id}">${translations[currentLanguage].addToCart}</button><button class="buy-now-btn flex-1 bg-orange-500 text-white font-bold py-3 rounded" data-id="${product.id}">${translations[currentLanguage].buyNow}</button></div>`;
+                document.getElementById('details-content').innerHTML = detailsHtml;
+                openModal(modals.productDetails);
+            }
+
+            function renderOrderHistory() {
+                const listEl = document.getElementById('order-history-list');
+                if (orderHistory.length === 0) {
+                    listEl.innerHTML = `<p class="text-center text-gray-500" data-lang-key="noOrders">${translations[currentLanguage].noOrders}</p>`;
+                    return;
+                }
+                listEl.innerHTML = orderHistory.map(order => {
+                    const statusColor = order.status === translations[currentLanguage].statusApproved ? 'text-green-500' : 'text-yellow-500';
+                    return `<div class="bg-white p-3 rounded-lg mb-3"><div class="flex justify-between items-center border-b pb-2 mb-2"><div class="font-bold"><span data-lang-key="orderId">${translations[currentLanguage].orderId}:</span> #${order.id}</div><div class="text-sm text-gray-500">${order.date}</div></div>
+                    <div>${order.items.map(item => `<div class="flex items-center gap-2 text-sm"><img src="${item.image}" class="w-8 h-8 rounded"><span>${item.name} x ${item.quantity}</span></div>`).join('')}</div>
+                    <div class="flex justify-between items-center mt-2"><div class="text-right font-bold">${order.total}</div><div class="font-bold ${statusColor}">${order.status}</div></div></div>`;
+                }).join('');
+            }
+
+            function renderFlashSales() {
+                const flashSaleGrid = document.getElementById('flash-sale-grid');
+                flashSaleGrid.innerHTML = '';
+                const flashProducts = products.filter(p => p.discount >= 20);
+                flashProducts.forEach(p => {
+                    const discountedPrice = p.price - (p.price * p.discount / 100);
+                    flashSaleGrid.innerHTML += `<div class="product-card w-32 shrink-0" data-id="${p.id}"><div class="relative"><img src="${p.image}" class="w-full h-24 object-cover"><span class="absolute top-1 left-1 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded">${p.discount}%</span></div><div class="p-1.5"><p class="text-sm font-bold text-orange-500">${Math.round(discountedPrice)}৳</p><s class="text-xs text-gray-400">${p.price}৳</s></div></div>`;
+                });
+            }
+
+            function calculateTotal() {
+                const cartTotalEl = document.getElementById('cart-total');
+                const checkoutTotalEl = document.getElementById('checkout-total');
+                const subtotalEl = document.getElementById('subtotal-amount');
+                const discountRow = document.getElementById('discount-row');
+                const discountAmountEl = document.getElementById('discount-amount');
+                
+                let subtotal = cart.reduce((sum, item) => {
+                    const product = products.find(p => p.id === item.id);
+                    return sum + (product.price - (product.price * product.discount / 100)) * item.quantity;
+                }, 0);
+
+                let discount = 0;
+                if (appliedVoucher && vouchers[appliedVoucher]) {
+                    const voucher = vouchers[appliedVoucher];
+                    if (voucher.type === 'percent') {
+                        discount = (subtotal * voucher.value) / 100;
+                    }
+                    discountRow.style.display = 'flex';
+                    discountAmountEl.innerText = `-${Math.round(discount)}৳`;
+                } else {
+                    discountRow.style.display = 'none';
+                }
+
+                const total = subtotal - discount;
+                
+                cartTotalEl.innerText = `${Math.round(subtotal)}৳`;
+                subtotalEl.innerText = `${Math.round(subtotal)}৳`;
+                checkoutTotalEl.innerText = `${Math.round(total)}৳`;
+            }
+
+            // --- MODAL & EVENT HANDLERS ---
+            const modals = { cart: document.getElementById('cart-modal'), checkout: document.getElementById('checkout-modal'), account: document.getElementById('account-modal'), info: document.getElementById('info-modal'), helpline: document.getElementById('helpline-modal'), productDetails: document.getElementById('product-details-modal'), orderHistory: document.getElementById('order-history-modal'), share: document.getElementById('share-modal'), paymentInstruction: document.getElementById('payment-instruction-modal') };
+            let checkoutContext = {};
+            function openModal(modal, context = {}) { 
+                document.body.classList.add('overflow-hidden');
+                checkoutContext = context; 
+                modal.classList.remove('hidden'); 
+                setTimeout(() => { 
+                    modal.classList.add('modal-show'); 
+                    modal.querySelector('.modal-content').classList.add('modal-show'); 
+                }, 10); 
+            }
+            function closeModal(modal) { 
+                document.body.classList.remove('overflow-hidden');
+                modal.classList.remove('modal-show'); 
+                modal.querySelector('.modal-content').classList.remove('modal-show'); 
+                setTimeout(() => modal.classList.add('hidden'), 300); 
+            }
+            function openInfoModal(langKey) { document.getElementById('info-modal-text').innerText = translations[currentLanguage][langKey]; openModal(modals.info); }
+            function showNotification(message) {
+                const notificationToast = document.getElementById('notification-toast');
+                notificationToast.innerText = message;
+                notificationToast.classList.remove('hidden', 'animate__fadeOutRight');
+                notificationToast.classList.add('animate__fadeInRight');
+
+                setTimeout(() => {
+                    notificationToast.classList.remove('animate__fadeInRight');
+                    notificationToast.classList.add('animate__fadeOutRight');
+                }, 4000);
+            }
+            
+            document.getElementById('search-bar').addEventListener('input', (e) => { const searchTerm = e.target.value.toLowerCase(); document.getElementById('search-feedback').classList.toggle('hidden', !searchTerm); document.getElementById('search-term').textContent = `"${searchTerm}"`; renderProducts(products.filter(p => p.name.toLowerCase().includes(searchTerm))); });
+            document.getElementById('category-links').addEventListener('click', (e) => { const link = e.target.closest('.category-link'); if (!link) return; e.preventDefault(); if (link.dataset.category === 'voucher') { openInfoModal('useVoucherAtCheckout'); return; } if (link.classList.contains('placeholder-link')) { openInfoModal('comingSoon'); return; } document.querySelectorAll('.category-link').forEach(l => l.classList.remove('active')); link.classList.add('active'); const category = link.dataset.category; const sectionTitle = document.querySelector('#section-title span:last-child'); const sectionIcon = document.querySelector('#section-title span:first-child'); let filteredProducts = products; if (category === 'all') { sectionTitle.dataset.langKey = 'forYouTitle'; sectionIcon.innerText = '🔥'; } else { filteredProducts = products.filter(p => p.category.includes(category)); sectionTitle.dataset.langKey = 'catGadgetsTitle'; sectionIcon.innerText = '📱'; } setLanguage(currentLanguage); renderProducts(filteredProducts); });
+            document.getElementById('product-grid').addEventListener('click', e => { const card = e.target.closest('.product-card'); const btn = e.target.closest('button'); if (btn) { e.stopPropagation(); if(btn.classList.contains('add-to-cart-btn')) { const productId = parseInt(btn.dataset.id), existingItem = cart.find(item => item.id === productId); if (existingItem) existingItem.quantity++; else cart.push({ id: productId, quantity: 1 }); updateCart(); } if(btn.classList.contains('wishlist-btn')) { const productId = parseInt(btn.dataset.id); if (wishlist.includes(productId)) wishlist = wishlist.filter(id => id !== productId); else wishlist.push(productId); const currentCategory = document.querySelector('.category-link.active').dataset.category; const productsToShow = currentCategory === 'all' ? products : products.filter(p => p.category.includes(currentCategory)); renderProducts(productsToShow); } if(btn.classList.contains('buy-now-btn')) { const product = products.find(p => p.id === parseInt(btn.dataset.id)); appliedVoucher = null; document.getElementById('voucher-input').value = ''; const discountedPrice = product.price - (product.price * product.discount / 100); document.getElementById('subtotal-amount').innerText = `${Math.round(discountedPrice)}৳`; document.getElementById('checkout-total').innerText = `${Math.round(discountedPrice)}৳`; document.getElementById('discount-row').style.display = 'none'; openModal(modals.checkout, { isBuyNow: true, product: product }); } } else if (card) { renderProductDetails(parseInt(card.dataset.id)); } });
+            document.getElementById('flash-sale-grid').addEventListener('click', e => { const card = e.target.closest('.product-card'); if(card) { renderProductDetails(parseInt(card.dataset.id)); } });
+            document.getElementById('cart-items').addEventListener('click', e => { if (e.target.classList.contains('quantity-change')) { const item = cart.find(i => i.id === parseInt(e.target.dataset.id)); if (item) { item.quantity += parseInt(e.target.dataset.change); if (item.quantity <= 0) cart = cart.filter(i => i.id !== item.id); } updateCart(); } });
+            const homeBtnAction = (e) => { e.preventDefault(); document.getElementById('search-bar').value = ''; document.getElementById('search-feedback').classList.add('hidden'); document.querySelectorAll('.category-link').forEach(l => l.classList.remove('active')); document.querySelector('.category-link[data-category="all"]').classList.add('active'); document.querySelector('#section-title span:last-child').dataset.langKey = 'forYouTitle'; document.querySelector('#section-title span:first-child').innerText = '🔥'; setLanguage(currentLanguage); renderProducts(); };
+            document.getElementById('home-btn').addEventListener('click', homeBtnAction);
+            document.getElementById('logo-btn').addEventListener('click', homeBtnAction);
+            ['open-cart-btn', 'header-cart-button'].forEach(id => document.getElementById(id).addEventListener('click', (e) => { e.preventDefault(); openModal(modals.cart); }));
+            document.getElementById('close-cart-btn').addEventListener('click', () => closeModal(modals.cart));
+            document.getElementById('close-checkout-btn').addEventListener('click', () => closeModal(modals.checkout));
+            document.getElementById('place-order-btn').addEventListener('click', () => { 
+                const instructionContent = document.getElementById('payment-instruction-content');
+                const totalAmount = document.getElementById('checkout-total').innerText;
+                if(selectedPaymentMethod === 'COD') {
+                    instructionContent.innerHTML = `<p class="mb-2">${translations[currentLanguage].codInstruction}</p><p class="font-bold text-lg">${translations[currentLanguage].bkashNumber} <span class="text-red-500">01724699895</span></p>`;
+                } else if (selectedPaymentMethod === 'Nagad') {
+                    instructionContent.innerHTML = `<p class="mb-2">${translations[currentLanguage].nagadInstruction.replace('{amount}', totalAmount)}</p><p class="font-bold text-lg">${translations[currentLanguage].nagadNumber} <span class="text-orange-500">01330053236</span></p>`;
+                } else { // bKash is the default
+                    instructionContent.innerHTML = `<p class="mb-2">${translations[currentLanguage].prepaidInstruction.replace('{amount}', totalAmount)}</p><p class="font-bold text-lg">${translations[currentLanguage].bkashNumber} <span class="text-red-500">01724699895</span></p>`;
+                }
+                closeModal(modals.checkout);
+                openModal(modals.paymentInstruction);
+            });
+            document.getElementById('close-payment-instruction-btn').addEventListener('click', () => {
+                closeModal(modals.paymentInstruction);
+                openInfoModal("orderPending"); 
+                const orderItems = checkoutContext.isBuyNow ? [{...checkoutContext.product, quantity: 1}] : cart.map(cartItem => ({...products.find(p=>p.id===cartItem.id), quantity: cartItem.quantity})); 
+                const newOrder = {id: Date.now().toString().slice(-6), date: new Date().toLocaleDateString(), items: orderItems, total: document.getElementById('checkout-total').innerText, status: translations[currentLanguage].statusPending}; 
+                orderHistory.unshift(newOrder); 
+                localStorage.setItem('orderHistory', JSON.stringify(orderHistory));
+                if (checkoutContext.isBuyNow) { const p = products.find(p => p.id === checkoutContext.product.id); if(p) p.sold++; } 
+                else { cart.forEach(item => { const p = products.find(p => p.id === item.id); if(p) p.sold += item.quantity; }); cart = []; } 
+                updateCart(); 
+                renderProducts();
+            });
+            document.getElementById('account-btn').addEventListener('click', (e) => { e.preventDefault(); ['name', 'address', 'phone'].forEach(key => document.getElementById(`user-${key}`).value = user[key]); openModal(modals.account); });
+            document.getElementById('close-account-btn').addEventListener('click', () => closeModal(modals.account));
+            document.getElementById('save-user-info-btn').addEventListener('click', () => { ['name', 'address', 'phone'].forEach(key => { user[key] = document.getElementById(`user-${key}`).value; document.getElementById(`shipping-${key}`).value = user[key]; }); closeModal(modals.account); openInfoModal("infoSaved"); });
+            document.getElementById('close-info-btn').addEventListener('click', () => closeModal(modals.info));
+            document.getElementById('helpline-btn').addEventListener('click', () => openModal(modals.helpline));
+            document.getElementById('close-helpline-btn').addEventListener('click', () => closeModal(modals.helpline));
+            document.getElementById('copy-number-btn').addEventListener('click', () => { const number = document.getElementById('whatsapp-number').innerText; const copyBtn = document.getElementById('copy-number-btn'); navigator.clipboard.writeText(number).then(() => { const originalText = copyBtn.innerText; copyBtn.innerText = translations[currentLanguage].copied; setTimeout(() => { copyBtn.innerText = originalText; }, 2000); }); });
+            document.getElementById('lang-switcher-btn').addEventListener('click', (e) => { e.preventDefault(); const newLang = currentLanguage === 'en' ? 'bn' : 'en'; setLanguage(newLang); });
+            document.getElementById('my-orders-btn').addEventListener('click', () => { closeModal(modals.account); renderOrderHistory(); openModal(modals.orderHistory); });
+            document.getElementById('close-order-history-btn').addEventListener('click', () => closeModal(modals.orderHistory));
+            document.getElementById('details-content').addEventListener('click', e => { 
+                const target = e.target;
+                const btn = target.closest('button');
+                if (target.closest('#close-details-btn')) { closeModal(modals.productDetails); return; }
+                if (target.closest('#share-product-btn')) {
+                    const productId = parseInt(target.closest('#share-product-btn').dataset.id);
+                    const product = products.find(p => p.id === productId);
+                    const shareData = {
+                        title: product.name,
+                        text: `${product.name} - Check out this product on Prozukti Kino!`,
+                        url: window.location.href,
+                    };
+                    if (navigator.share) {
+                        navigator.share(shareData).catch(err => {
+                            console.log("Share failed, copying to clipboard as fallback.", err);
+                            const dummy = document.createElement('textarea');
+                            document.body.appendChild(dummy);
+                            dummy.value = `${shareData.text} ${shareData.url}`;
+                            dummy.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(dummy);
+                            openInfoModal('linkCopied');
+                        });
+                    } else {
+                        const dummy = document.createElement('textarea');
+                        document.body.appendChild(dummy);
+                        dummy.value = `${shareData.text} ${shareData.url}`;
+                        dummy.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(dummy);
+                        openInfoModal('linkCopied');
+                    }
+                }
+                if(btn) {
+                    if (btn.classList.contains('add-to-cart-btn')) { const productId = parseInt(btn.dataset.id); const existingItem = cart.find(item => item.id === productId); if (existingItem) { existingItem.quantity++; } else { cart.push({ id: productId, quantity: 1 }); } updateCart(); openInfoModal('itemAddedToCart'); }
+                    if (btn.classList.contains('buy-now-btn')) { const product = products.find(p => p.id === parseInt(btn.dataset.id)); closeModal(modals.productDetails); appliedVoucher = null; document.getElementById('voucher-input').value = ''; const discountedPrice = product.price - (product.price * product.discount / 100); document.getElementById('subtotal-amount').innerText = `${Math.round(discountedPrice)}৳`; document.getElementById('checkout-total').innerText = `${Math.round(discountedPrice)}৳`; document.getElementById('discount-row').style.display = 'none'; openModal(modals.checkout, { isBuyNow: true, product: product }); }
+                }
+            });
+            document.getElementById('details-content').addEventListener('mouseover', e => { if(e.target.matches('.rating .fa-star')) { const rating = parseInt(e.target.dataset.value); Array.from(e.target.parentElement.children).forEach((star, i) => star.classList.toggle('selected', i < rating)); } });
+            document.getElementById('details-content').addEventListener('mouseout', e => { if(e.target.matches('.rating .fa-star')) { const ratingValue = document.getElementById('rating-value').value; Array.from(e.target.parentElement.children).forEach((star, i) => star.classList.toggle('selected', i < ratingValue)); } });
+            document.getElementById('details-content').addEventListener('click', e => { if(e.target.matches('.rating .fa-star')) { document.getElementById('rating-value').value = e.target.dataset.value; } });
+            document.getElementById('details-content').addEventListener('submit', e => { if (e.target.id === 'review-form') { e.preventDefault(); const productId = parseInt(e.target.dataset.id); const rating = parseInt(document.getElementById('rating-value').value); const comment = document.getElementById('review-comment').value; if (rating > 0 && comment) { const product = products.find(p => p.id === productId); product.reviews.unshift({user: user.name || 'Anonymous', rating, comment}); renderProductDetails(productId); } } });
+            document.getElementById('payment-options').addEventListener('click', e => { const option = e.target.closest('.payment-option'); if (option) { document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected')); option.classList.add('selected'); selectedPaymentMethod = option.dataset.method; } });
+            document.getElementById('close-notice-bar').addEventListener('click', () => { document.getElementById('notice-bar').classList.add('animate__fadeOutUp'); });
+            document.getElementById('apply-voucher-btn').addEventListener('click', () => { const code = document.getElementById('voucher-input').value.trim(); if (vouchers[code]) { appliedVoucher = code; calculateTotal(); openInfoModal('voucherApplied'); } else { appliedVoucher = null; calculateTotal(); openInfoModal('invalidVoucher'); } });
+            document.getElementById('checkout-btn').addEventListener('click', () => { appliedVoucher = null; document.getElementById('voucher-input').value = ''; if (cart.length > 0) { calculateTotal(); closeModal(modals.cart); openModal(modals.checkout, { isBuyNow: false }); } else { openInfoModal("emptyCart"); } });
+            
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'orderHistory') {
+                    const oldHistory = orderHistory;
+                    const newHistory = JSON.parse(e.newValue);
+                    const approvedOrder = newHistory.find((newOrder, index) => {
+                        const oldOrder = oldHistory[index];
+                        return oldOrder && oldOrder.status !== newOrder.status && newOrder.status === translations[currentLanguage].statusApproved;
+                    });
+
+                    if (approvedOrder) {
+                        const notificationMsg = translations[currentLanguage].orderApproved.replace('{orderId}', approvedOrder.id);
+                        showNotification(notificationMsg);
+                    }
+
+                    orderHistory = newHistory;
+                    if (!modals.orderHistory.classList.contains('hidden')) {
+                        renderOrderHistory();
+                    }
+                }
+            });
+
+            // --- INITIALIZATION ---
+            function startCountdown() { let duration = 3600 * 2; setInterval(() => { duration--; const hours = Math.floor(duration / 3600).toString().padStart(2, '0'); const minutes = Math.floor((duration % 3600) / 60).toString().padStart(2, '0'); const seconds = (duration % 60).toString().padStart(2, '0'); document.getElementById('countdown-timer').textContent = `${hours}:${minutes}:${seconds}`; }, 1000); }
+            setLanguage('en'); 
+            startCountdown();
+        });
+    </script>
+</body>
+</html>
